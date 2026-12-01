@@ -21,15 +21,18 @@ export interface BudgetProgressItem {
 }
 
 /**
- * Sums spend (money-out) per category for a period, excluding transfers —
- * same semantics as getMoneyFlow, since a transfer between the user's own
- * accounts isn't real spending against a budget. Uncategorised rows
- * (categoryId null) can never match a budget, so they're dropped too.
+ * Sums net spend (money-out less money-in) per category for a period,
+ * excluding transfers — same semantics as getMoneyFlow, since a transfer
+ * between the user's own accounts isn't real spending against a budget.
+ * Uncategorised rows (categoryId null) can never match a budget, so they're
+ * dropped too. Money-in rows (refunds, reimbursements) net against spend
+ * rather than being dropped, so a fully-refunded purchase nets to zero
+ * instead of still counting as spend.
  */
 export function sumActualSpendByCategory(rows: CategorisedAmountWithTransferFlag[]): Map<number, number> {
   const totals = new Map<number, number>();
   for (const row of rows) {
-    if (row.isTransfer || row.categoryId === null || row.amount >= 0) continue;
+    if (row.isTransfer || row.categoryId === null) continue;
     totals.set(row.categoryId, (totals.get(row.categoryId) ?? 0) + -row.amount);
   }
   return totals;

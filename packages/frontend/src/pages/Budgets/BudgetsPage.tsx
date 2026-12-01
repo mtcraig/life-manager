@@ -31,7 +31,7 @@ function formatMonthLabel(date: Date): string {
 }
 
 function BudgetProgressRow({ item }: { item: BudgetProgressItemDto }) {
-  const pct = item.budgeted > 0 ? Math.min(100, (item.actual / item.budgeted) * 100) : 0;
+  const pct = item.budgeted > 0 ? Math.max(0, Math.min(100, (item.actual / item.budgeted) * 100)) : 0;
   const over = item.actual > item.budgeted;
   const near = !over && item.budgeted > 0 && item.actual / item.budgeted >= 0.9;
   const barColor = over ? 'bg-red-500' : near ? 'bg-amber-500' : 'bg-teal-500';
