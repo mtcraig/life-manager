@@ -22,9 +22,33 @@ describe('sumActualSpendByCategory', () => {
     expect(result.size).toBe(0);
   });
 
-  it('excludes money-in rows', () => {
+  it('nets money-in rows against spend rather than ignoring them', () => {
+    const result = sumActualSpendByCategory([
+      { categoryId: 1, amount: -5000, isTransfer: false },
+      { categoryId: 1, amount: 5000, isTransfer: false },
+    ]);
+    expect(result.get(1)).toBe(0);
+  });
+
+  it('nets a partial refund down to the remaining spend', () => {
+    const result = sumActualSpendByCategory([
+      { categoryId: 1, amount: -5000, isTransfer: false },
+      { categoryId: 1, amount: 2000, isTransfer: false },
+    ]);
+    expect(result.get(1)).toBe(3000);
+  });
+
+  it('allows a category to net negative when refunds exceed spend', () => {
+    const result = sumActualSpendByCategory([
+      { categoryId: 1, amount: -1000, isTransfer: false },
+      { categoryId: 1, amount: 3000, isTransfer: false },
+    ]);
+    expect(result.get(1)).toBe(-2000);
+  });
+
+  it('includes a money-in-only category', () => {
     const result = sumActualSpendByCategory([{ categoryId: 1, amount: 1000, isTransfer: false }]);
-    expect(result.has(1)).toBe(false);
+    expect(result.get(1)).toBe(-1000);
   });
 });
 
